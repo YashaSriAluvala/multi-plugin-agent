@@ -1,0 +1,28 @@
+trigger: none
+
+pr: none
+
+variables:
+  - group: ai-agent-live-secrets
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.12"
+    displayName: "Use Python 3.12"
+
+  - script: |
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+      pip install -e .
+      pip install -e ./plugins/python-plugin
+    displayName: "Install Python dependencies"
+
+  - script: |
+      pytest -s -m "live_claude"
+    displayName: "Run Claude smoke test"
+    env:
+      ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)
